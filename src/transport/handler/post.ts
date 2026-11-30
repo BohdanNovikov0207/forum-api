@@ -12,18 +12,8 @@ export function createPostHandler(service: PostService) {
 		const { take } = req.query;
 		const { category } = req.query;
 
-		let takeNumber: number | undefined;
-		if (typeof take === "string") {
-			takeNumber = parseInt(take, 10);
-			if (!Number.isInteger(takeNumber) || takeNumber <= 0) {
-				res
-					.status(400)
-					.json({ ok: false, description: "take must be a positive integer" });
-				return;
-			}
-		}
-
-		const categoryStr = typeof category === "string" ? category : undefined;
+		let takeNumber: number | undefined = Number(take);
+		let categoryStr: string | undefined = String(category);
 
 		const posts = await service.getAllPosts(takeNumber, categoryStr);
 		res.status(200).json(posts);
@@ -34,20 +24,7 @@ export function createPostHandler(service: PostService) {
 		res: Response<PostResponse | ErrorResponse>,
 	) {
 		const { id } = req.params;
-
-		if (typeof id !== "string") {
-			res.status(400).json({ ok: false, description: "id is required" });
-			return;
-		}
-
-		const postId = parseInt(id, 10);
-
-		if (!Number.isInteger(postId) || postId < 0) {
-			res
-				.status(400)
-				.json({ ok: false, description: "id must be a positive integer" });
-			return;
-		}
+		const postId = Number(id)
 
 		const post = await service.getPostById(postId);
 
@@ -65,23 +42,6 @@ export function createPostHandler(service: PostService) {
 	) {
 		const { title, content, category } = req.body;
 		const authorId = Number(res.locals.userId);
-
-		if (
-			typeof title !== "string" ||
-			typeof content !== "string" ||
-			typeof authorId !== "number" ||
-			typeof category !== "string" ||
-			!title.trim() ||
-			!content.trim() ||
-			!Number.isInteger(authorId) ||
-			authorId <= 0 ||
-			!category.trim()
-		) {
-			res
-				.status(422)
-				.json({ ok: false, description: "Validation error: invalid fields" });
-			return;
-		}
 
 		try {
 			const newPost = await service.createPost({
