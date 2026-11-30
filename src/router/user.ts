@@ -1,7 +1,8 @@
 import type { RequestHandler } from "express";
 import { Router } from "express";
 import type { UserHandler } from "../transport/handler/user/user.types";
-import { createRequireAuth } from "../transport/middlewares/require-auth";
+import { validate } from "../transport/middlewares/validate";
+import { loginSchema, registerSchema } from "../transport/dto/auth/requests";
 
 export function createUserRouter(
 	handler: UserHandler,
@@ -9,8 +10,8 @@ export function createUserRouter(
 ) {
 	const router = Router();
 
-	router.post("/register", handler.register);
-	router.post("/login", handler.login);
+	router.post("/register", validate({ body: registerSchema }), handler.register);
+	router.post("/login", validate({ body: loginSchema }), handler.login);
 	router.post("/refresh", handler.refresh);
 	router.get("/me", requireAuth, handler.me);
 	router.post("/logout", handler.logout);

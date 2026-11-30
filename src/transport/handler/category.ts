@@ -21,13 +21,6 @@ export function createCategoryHandler(service: any) {
 		const { id } = req.params;
 		const categoryId = Number(id);
 
-		if (!Number.isInteger(categoryId) || categoryId <= 0) {
-			res
-				.status(400)
-				.json({ ok: false, description: "id must be a positive integer" });
-			return;
-		}
-
 		try {
 			const category = await service.getCategoryById(categoryId);
 			if (!category) {
@@ -47,13 +40,6 @@ export function createCategoryHandler(service: any) {
 
 	async function createCategoryHandler(req: Request, res: Response) {
 		const { name } = req.body;
-
-		if (typeof name !== "string" || !name.trim()) {
-			res
-				.status(422)
-				.json({ ok: false, description: "Validation error: name is required" });
-			return;
-		}
 
 		try {
 			const newCategory = await service.createCategory(name.trim());
